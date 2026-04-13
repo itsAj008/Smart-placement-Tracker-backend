@@ -1,0 +1,92 @@
+MongoDB + AWS Setup Guide (Step-by-step)
+========================================
+
+Part 1: Install MongoDB locally on macOS
+----------------------------------------
+1) Install Homebrew (if not already installed):
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+2) Tap MongoDB formula:
+   brew tap mongodb/brew
+
+3) Install MongoDB Community Edition:
+   brew install mongodb-community
+
+4) Start MongoDB service:
+   brew services start mongodb-community
+
+5) Verify MongoDB is running:
+   mongosh --eval "db.runCommand({ ping: 1 })"
+
+6) Stop MongoDB service (when needed):
+   brew services stop mongodb-community
+
+
+Part 2: Run backend with local MongoDB
+--------------------------------------
+1) Go to backend folder:
+   cd "/Users/ajass/Desktop/react learning/Smart placement Tracker/backend"
+
+2) Create .env from template:
+   cp .env.example .env
+
+3) Ensure MONGO_URI is local:
+   MONGO_URI=mongodb://127.0.0.1:27017/smart_placement_tracker
+
+4) Install dependencies:
+   npm install
+
+5) Start server:
+   npm run dev
+
+
+Part 3: Host MongoDB on AWS (recommended via MongoDB Atlas)
+------------------------------------------------------------
+Why Atlas: easiest production setup, managed backups, scaling, and security.
+
+1) Create account at:
+   https://www.mongodb.com/atlas
+
+2) Create a new project and free/shared cluster.
+   - Choose cloud provider: AWS
+   - Choose closest region to your users
+
+3) Create a database user:
+   - Username/password required
+   - Save credentials safely
+
+4) Configure network access:
+   - For development: allow your current IP
+   - For production server: allow that server IP
+   - Avoid 0.0.0.0/0 in production
+
+5) Get connection string:
+   - Atlas -> Database -> Connect -> Drivers -> Node.js
+   - Copy URI like:
+     mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/smart_placement_tracker?retryWrites=true&w=majority
+
+6) Update backend .env:
+   MONGO_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/smart_placement_tracker?retryWrites=true&w=majority
+
+7) Restart backend:
+   npm run dev
+
+
+Part 4: Optional AWS EC2 deployment notes
+-----------------------------------------
+1) Deploy your Node backend on EC2 (or ECS/Elastic Beanstalk).
+2) Add MONGO_URI in your server environment variables.
+3) Ensure outbound internet access for server to reach Atlas.
+4) Use HTTPS and keep DB credentials out of source code.
+
+
+Connection check
+----------------
+When connection is successful, backend logs:
+"MongoDB connected"
+
+If connection fails:
+- Check username/password in URI
+- Ensure IP is allowlisted in Atlas
+- Confirm cluster is active
+- Confirm internet/network access from your server
